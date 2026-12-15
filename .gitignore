@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.vercel
+next-env.d.ts
+*.tsbuildinfo
+
+# env files (keys live in .env.local)
+.env
+.env.local
+.env.*.local

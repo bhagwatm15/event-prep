@@ -1,0 +1,40 @@
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: Canvas; color: CanvasText;
+}
+main { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+h1 { margin: 0 0 4px; font-size: 1.6rem; }
+.sub { margin: 0 0 24px; opacity: .7; }
+form { display: grid; gap: 16px; }
+label { display: grid; gap: 4px; font-weight: 600; font-size: .9rem; }
+label span.hint { font-weight: 400; opacity: .65; }
+input, textarea {
+  font: inherit; padding: 10px 12px; border-radius: 8px;
+  border: 1px solid color-mix(in srgb, CanvasText 25%, transparent);
+  background: Canvas; color: CanvasText;
+}
+input:focus, textarea:focus { outline: 2px solid #2563eb; outline-offset: 1px; }
+textarea.attn { border-color: #d97706; }
+button {
+  font: inherit; font-weight: 600; padding: 10px 18px; border: 0; border-radius: 8px;
+  background: #2563eb; color: #fff; cursor: pointer; justify-self: start;
+}
+button:disabled { opacity: .6; cursor: progress; }
+.notice { padding: 10px 12px; border-radius: 8px; background: #fef3c7; color: #78350f; }
+.error { background: #fee2e2; color: #7f1d1d; }
+.loading { display: flex; gap: 10px; align-items: center; margin-top: 24px; }
+.spinner {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 3px solid color-mix(in srgb, CanvasText 20%, transparent); border-top-color: #2563eb;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.brief { margin-top: 32px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, CanvasText 15%, transparent); }
+.brief h1 { font-size: 1.5rem; } .brief h2 { font-size: 1.15rem; margin-top: 1.6em; }
+.brief a { color: #2563eb; text-decoration: none; font-size: .8em; vertical-align: super; font-weight: 600; }
+.brief a:hover { text-decoration: underline; }
+.sources { font-size: .9rem; } .sources a { font-size: 1em; vertical-align: baseline; font-weight: 400; }
+.warn { font-size: .9rem; margin-top: 16px; }
