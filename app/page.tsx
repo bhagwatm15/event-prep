@@ -12,6 +12,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [needText, setNeedText] = useState(false);
   const [result, setResult] = useState<BriefResponse | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -19,6 +20,7 @@ export default function Home() {
     setError(null);
     setNeedText(false);
     setResult(null);
+    setMessage(null);
     try {
       const res = await fetch("/api/brief", {
         method: "POST",
@@ -29,6 +31,8 @@ export default function Home() {
       if (!res.ok) {
         if (data.code === "NEED_TEXT") setNeedText(true);
         setError(data.error ?? "Request failed.");
+      } else if (data.message) {
+        setMessage(data.message);
       } else {
         setResult(data as BriefResponse);
       }
@@ -80,6 +84,8 @@ export default function Home() {
       )}
 
       {error && <p className={`notice ${needText ? "" : "error"}`} style={{ marginTop: 24 }}>{error}</p>}
+
+      {message && <p className="notice" style={{ marginTop: 24 }}>{message}</p>}
 
       {result && (
         <article className="brief">

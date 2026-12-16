@@ -17,6 +17,8 @@ const MAX_SOURCE_CHARS = 1_500;
 const RESULTS_PER_SEARCH = 3;
 const MAX_SPEAKER_SEARCHES = 10;
 const MAX_COMPANY_SEARCHES = 10;
+const NO_CONTENT_MESSAGE =
+  "Couldn't find speakers or companies on this event page. Try pasting the event text or adding names below.";
 
 function fail(status: number, error: string, code?: string) {
   return NextResponse.json({ error, code }, { status });
@@ -143,20 +145,45 @@ export async function POST(req: Request) {
       return fail(502, "Couldn't parse the event details. Try again, or paste the event text.");
     }
 
+    // No speakers listed: fall back to the host, sponsors and topic.
+    const noSpeakers = !event.speakers_listed || event.speakers.length === 0;
+    const topic = event.topic.trim();
+    if (
+      noSpeakers &&
+      event.host_companies.length === 0 &&
+      event.sponsors.length === 0 &&
+      !topic
+    ) {
+      return NextResponse.json({ message: NO_CONTENT_MESSAGE });
+    }
+
     // 3. Parallel Tavily searches, 3 results each.
-    const speakerQueries = event.speakers
-      .slice(0, MAX_SPEAKER_SEARCHES)
-      .map((s) => `${s.name} ${s.company ?? ""}`.trim());
-    const companies = uniq([
-      ...event.host_companies,
-      ...event.sponsors,
-      ...event.speakers.map((s) => s.company ?? ""),
-    ]).slice(0, MAX_COMPANY_SEARCHES);
-    const queries = uniq([
-      ...speakerQueries,
-      ...companies.map((c) => `${c} news`),
-      ...extras,
-    ]);
+    let queries: string[];
+    if (noSpeakers) {
+      const companies = uniq([...event.host_companies, ...event.sponsors]).slice(
+        0,
+        MAX_COMPANY_SEARCHES,
+      );
+      queries = uniq([
+        ...companies.map((c) => `${c} news`),
+        ...(topic ? [`${topic} latest news`] : []),
+        ...extras,
+      ]);
+    } else {
+      const speakerQueries = event.speakers
+        .slice(0, MAX_SPEAKER_SEARCHES)
+        .map((s) => `${s.name} ${s.company ?? ""}`.trim());
+      const companies = uniq([
+        ...event.host_companies,
+        ...event.sponsors,
+        ...event.speakers.map((s) => s.company ?? ""),
+      ]).slice(0, MAX_COMPANY_SEARCHES);
+      queries = uniq([
+        ...speakerQueries,
+        ...companies.map((c) => `${c} news`),
+        ...extras,
+      ]);
+    }
 
     const settled = await Promise.allSettled(
       queries.map((q) => tvly.search(q, { maxResults: RESULTS_PER_SEARCH })),
