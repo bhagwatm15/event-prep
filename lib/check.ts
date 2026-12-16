@@ -7,6 +7,18 @@ const CHECKED_SECTIONS = [/who'?s speaking/i, /companies to know/i];
 // Sentences the prompt tells the model to write without a source.
 const NO_SOURCE_NEEDED = /couldn.?t find|no reliable information|no speakers were listed/i;
 
+/** A bare name or label ("Acme Corp", "**Hugging Face**", "Acme:") is not a claim. */
+function isNameLabel(body: string): boolean {
+  const t = body.replace(/[*_`]/g, "").trim();
+  if (/:$/.test(t)) return true;
+  if (/[.!?]$/.test(t)) return false;
+  const words = t.split(/\s+/);
+  return (
+    words.length <= 8 &&
+    words.every((w) => /^[A-Z0-9&(]/.test(w) || /^(of|and|the|for|de|la|von|van)$/i.test(w))
+  );
+}
+
 export const UNSOURCED_MARK = " ⚠️ *(no source)*";
 
 export type CheckResult = {
@@ -58,7 +70,7 @@ export function checkBrief(input: string, sources: Source[]): CheckResult {
       const s = raw.trimEnd();
       const body = s.replace(/^[\s>*\-•\d.)]+/, "").replace(TAG_GROUP, "");
       // skip bare bullets / labels with no real words
-      if (!/[A-Za-z]{3,}.*\s.*[A-Za-z]{2,}/.test(body) || SINGLE_TAG.test(s) || NO_SOURCE_NEEDED.test(body)) {
+      if (!/[A-Za-z]{3,}.*\s.*[A-Za-z]{2,}/.test(body) || SINGLE_TAG.test(s) || NO_SOURCE_NEEDED.test(body) || isNameLabel(body)) {
         out += raw;
         continue;
       }
