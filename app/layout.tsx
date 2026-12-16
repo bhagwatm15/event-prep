@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "event-prep",
-  description: "One-page event prep briefs, every fact linked to its source.",
+  title: "Event Prep",
+  description: "Walk into any event prepared. A friendly one-page brief where every fact links to its source.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
