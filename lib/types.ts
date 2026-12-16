@@ -6,6 +6,7 @@ export type Speaker = {
 
 export type EventInfo = {
   title: string;
+  date?: string | null;
   topic: string;
   speakers_listed: boolean;
   speakers: Speaker[];

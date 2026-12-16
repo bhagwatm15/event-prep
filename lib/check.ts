@@ -4,6 +4,9 @@ const TAG_GROUP = /\[(S\d+(?:\s*[,;]\s*S\d+)*)\]/g;
 const SINGLE_TAG = /\[S\d+\]/;
 const CHECKED_SECTIONS = [/who'?s speaking/i, /companies to know/i];
 
+// Sentences the prompt tells the model to write without a source.
+const NO_SOURCE_NEEDED = /couldn.?t find|no reliable information|no speakers were listed/i;
+
 export const UNSOURCED_MARK = " ⚠️ *(no source)*";
 
 export type CheckResult = {
@@ -49,7 +52,7 @@ export function checkBrief(brief: string, sources: Source[]): CheckResult {
       const s = raw.trimEnd();
       const body = s.replace(/^[\s>*\-•\d.)]+/, "").replace(TAG_GROUP, "");
       // skip bare bullets / labels with no real words
-      if (!/[A-Za-z]{3,}.*\s.*[A-Za-z]{2,}/.test(body) || SINGLE_TAG.test(s)) {
+      if (!/[A-Za-z]{3,}.*\s.*[A-Za-z]{2,}/.test(body) || SINGLE_TAG.test(s) || NO_SOURCE_NEEDED.test(body)) {
         out += raw;
         continue;
       }

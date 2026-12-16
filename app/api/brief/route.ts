@@ -51,7 +51,8 @@ function normalizeEvent(o: any): EventInfo {
         }))
     : [];
   return {
-    title: String(o?.title ?? ""),
+    title: String(o?.event_title ?? o?.title ?? ""),
+    date: typeof o?.date === "string" ? o.date : null,
     topic: String(o?.topic ?? ""),
     speakers_listed: Boolean(o?.speakers_listed),
     speakers,
