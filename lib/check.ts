@@ -19,6 +19,19 @@ function isNameLabel(body: string): boolean {
   );
 }
 
+const TITLE_WORDS =
+  /^(co-?founder|founder|ceo|cto|cfo|coo|cio|cmo|vp|svp|evp|head|director|chief|president|manager|lead|engineer|architect|advocate|partner|principal|senior|staff|professor)\b/i;
+
+/** An introduction line: "Ann Lee, Head of Engineering at Acme." (name, then role/company). */
+function isIdentityLine(body: string): boolean {
+  const t = body.replace(/[*_`]/g, "").trim();
+  if (t.split(/\s+/).length > 16) return false;
+  const m = t.match(/^((?:[A-Z][\w.'’-]*\s+){1,3}[A-Z][\w.'’-]*)\s*(?:,|—|–|:|\s-\s)\s*(.+)$/);
+  if (!m) return false;
+  const rest = m[2];
+  return /^[A-Z]/.test(rest) || TITLE_WORDS.test(rest);
+}
+
 export const UNSOURCED_MARK = " ⚠️ *(no source)*";
 
 export type CheckResult = {
@@ -70,7 +83,7 @@ export function checkBrief(input: string, sources: Source[]): CheckResult {
       const s = raw.trimEnd();
       const body = s.replace(/^[\s>*\-•\d.)]+/, "").replace(TAG_GROUP, "");
       // skip bare bullets / labels with no real words
-      if (!/[A-Za-z]{3,}.*\s.*[A-Za-z]{2,}/.test(body) || SINGLE_TAG.test(s) || NO_SOURCE_NEEDED.test(body) || isNameLabel(body)) {
+      if (!/[A-Za-z]{3,}.*\s.*[A-Za-z]{2,}/.test(body) || SINGLE_TAG.test(s) || NO_SOURCE_NEEDED.test(body) || isNameLabel(body) || isIdentityLine(body)) {
         out += raw;
         continue;
       }
