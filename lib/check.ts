@@ -29,7 +29,7 @@ export type CheckResult = {
 
 /** Split a line into sentences, keeping [S#] tags that follow the punctuation. */
 function sentences(line: string): string[] {
-  return line.match(/[^.!?]+(?:[.!?]+(?:\s*\[S\d+\])*|$)/g) ?? [line];
+  return line.match(/[^.!?]+(?:[.!?]+[\"'\u201d\u2019)*_]*(?:\s*\[S\d+\])*|$)/g) ?? [line];
 }
 
 function linkTarget(url: string) {
