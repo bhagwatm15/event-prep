@@ -136,7 +136,7 @@ export async function POST(req: Request) {
       max_tokens: 2048,
       system: PROMPT_1,
       messages: [{ role: "user", content: eventText }],
-    });
+    }, { signal: req.signal });
     let event: EventInfo;
     try {
       event = normalizeEvent(parseJson(textOf(m1)));
@@ -185,6 +185,7 @@ export async function POST(req: Request) {
       ]);
     }
 
+    if (req.signal.aborted) return fail(499, "Cancelled.");
     const settled = await Promise.allSettled(
       queries.map((q) => tvly.search(q, { maxResults: RESULTS_PER_SEARCH })),
     );
@@ -217,6 +218,8 @@ export async function POST(req: Request) {
       }
     });
 
+    if (req.signal.aborted) return fail(499, "Cancelled.");
+
     // 4. PROMPT_2 -> brief
     const sourceBlock = sources
       .map((s) => `[${s.id}] ${s.title}\nURL: ${s.url}\n${s.text}`)
@@ -234,7 +237,7 @@ export async function POST(req: Request) {
       max_tokens: 4096,
       system: PROMPT_2,
       messages: [{ role: "user", content: userMsg }],
-    });
+    }, { signal: req.signal });
 
     // 5. Check tags, flag unsourced sentences, link tags.
     const checked = checkBrief(textOf(m2), sources);

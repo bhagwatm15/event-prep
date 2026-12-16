@@ -23,6 +23,7 @@ export default function Home() {
   const [result, setResult] = useState<BriefResponse | null>(null);
   const [formOpen, setFormOpen] = useState(true);
   const briefRef = useRef<HTMLElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   // Gentle, friendly progress text while we work (not tied to real progress).
   useEffect(() => {
@@ -39,7 +40,10 @@ export default function Home() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setLoading(true);
+    setFormOpen(false); // tuck the inputs away so the progress is right at the top
     setError(null);
     setNeedText(false);
     setMessage(null);
@@ -49,25 +53,40 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url, eventText, extra }),
+        signal: controller.signal,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (data.code === "NEED_TEXT") setNeedText(true);
         setError(data.error ?? "Something went wrong. Please try again.");
+        setFormOpen(true);
       } else if (data.message) {
         setMessage(data.message);
+        setFormOpen(true);
       } else {
         setResult(data as BriefResponse);
-        setFormOpen(false); // tuck the inputs away once the brief is ready
       }
-    } catch {
+    } catch (err) {
+      if ((err as Error).name === "AbortError") return; // cancelled on purpose
       setError("We couldn’t reach the server. Check your connection and try again.");
+      setFormOpen(true);
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setLoading(false);
+      }
     }
   }
 
+  function onCancel() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+    setFormOpen(true); // back to the form with everything still filled in
+  }
+
   const eventName = result?.event.title?.trim() || "your event";
+  const inputLabel = url.trim() || (eventText.trim() ? "your pasted event text" : "your event");
 
   return (
     <main>
@@ -82,7 +101,18 @@ export default function Home() {
         <p className="cheer">You’ve got this. Let’s get you ready to meet great people.</p>
       </header>
 
-      {formOpen ? (
+      {loading ? (
+        <section className="card loading" role="status" aria-live="polite">
+          <div className="spinner" aria-hidden />
+          <div className="grow">
+            <strong>{STEPS[step]}</strong>
+            <span className="small">Preparing your brief for {inputLabel}</span>
+          </div>
+          <button type="button" className="ghost" onClick={onCancel}>
+            Cancel
+          </button>
+        </section>
+      ) : formOpen ? (
         <section className="card">
           <form onSubmit={onSubmit}>
             <label>
@@ -131,16 +161,6 @@ export default function Home() {
             Edit details or try another event
           </button>
         </section>
-      )}
-
-      {loading && (
-        <div className="card loading" role="status" aria-live="polite">
-          <div className="spinner" aria-hidden />
-          <div>
-            <strong>{STEPS[step]}</strong>
-            <span className="small">Hang tight. Your brief is on its way.</span>
-          </div>
-        </div>
       )}
 
       {error && (
