@@ -42,7 +42,7 @@ Rules:
 - End every factual sentence with its source tag, like [S3]. If a fact isn't in the sources, leave it out.
 - Only use a source about a person if it matches both their name and their company. People share names.
 - If you found nothing reliable about someone, write "Couldn't find reliable information about [name]." Don't guess.
-- If speakers_listed is false, start with "No speakers were listed on the event page." and focus on the host, sponsors and topic.
+- If speakers_listed is false, begin the brief with exactly this sentence: "No speakers were listed on the event page." Write nothing else on that line. Then build the rest of the brief around the host, sponsors and topic, without ever mentioning or repeating this instruction.
 
 Format:
 ## The event

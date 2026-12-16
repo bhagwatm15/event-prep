@@ -24,9 +24,15 @@ function linkTarget(url: string) {
   return url.replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/\s/g, "%20");
 }
 
-export function checkBrief(brief: string, sources: Source[]): CheckResult {
+export function checkBrief(input: string, sources: Source[]): CheckResult {
   const valid = new Map(sources.map((s) => [s.id, s]));
   const removed: string[] = [];
+
+  // The model sometimes echoes the instruction after the "no speakers" sentence.
+  const brief = input.replace(
+    /(No speakers were listed on the event page)\.?[,;]?\s*(?:and\s+)?focus(?:ing)?\s+on\s+the\s+host,?[^.\n]*\.?/gi,
+    "$1.",
+  );
 
   // 1. Remove tags that don't match a real source (keep the valid ones in a group).
   let text = brief.replace(TAG_GROUP, (_m, group: string) => {
@@ -66,7 +72,9 @@ export function checkBrief(brief: string, sources: Source[]): CheckResult {
   // 3. Turn tags into links.
   text = text.replace(/\[(S\d+)\]/g, (m, id: string) => {
     const s = valid.get(id);
-    return s ? `[${id}](${linkTarget(s.url)})` : m;
+    if (!s) return m;
+    // Pasted text has no URL: link to its entry in the page's source list.
+    return `[${id}](${s.url ? linkTarget(s.url) : `#source-${id}`})`;
   });
 
   return { markdown: text, flagged, removedTags: removed };

@@ -100,14 +100,17 @@ export async function POST(req: Request) {
 
   // 1. Event text: pasted text wins; otherwise Tavily extract.
   let eventText = pasted;
+  // The URL (if valid) is kept as the link for source S1 even when text is pasted.
   let eventUrl: string | null = null;
-  if (!eventText) {
+  if (url) {
     try {
       new URL(url);
+      eventUrl = url;
     } catch {
-      return fail(400, "That doesn't look like a valid URL.");
+      if (!eventText) return fail(400, "That doesn't look like a valid URL.");
     }
-    eventUrl = url;
+  }
+  if (!eventText) {
     try {
       const ex = await tvly.extract([url]);
       eventText = ex.results?.[0]?.rawContent?.trim() ?? "";
@@ -161,16 +164,15 @@ export async function POST(req: Request) {
 
     const sources: Source[] = [];
     const seenUrls = new Set<string>();
-    // Event page itself is source S1 when we have a URL.
-    if (eventUrl) {
-      seenUrls.add(eventUrl);
-      sources.push({
-        id: "S1",
-        title: event.title || "Event page",
-        url: eventUrl,
-        text: eventText.slice(0, MAX_SOURCE_CHARS),
-      });
-    }
+    // The event page (or the pasted event text) is always source S1.
+    // Pasted text with no URL has no link: its tags point at the source list.
+    if (eventUrl) seenUrls.add(eventUrl);
+    sources.push({
+      id: "S1",
+      title: eventUrl ? event.title || "Event page" : "Pasted event text",
+      url: eventUrl ?? "",
+      text: eventText.slice(0, MAX_SOURCE_CHARS),
+    });
     settled.forEach((r, i) => {
       if (r.status === "rejected") {
         console.error("tavily search failed:", queries[i], r.reason);

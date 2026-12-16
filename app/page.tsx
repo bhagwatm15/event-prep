@@ -85,9 +85,12 @@ export default function Home() {
         <article className="brief">
           <ReactMarkdown
             components={{
-              a: ({ href, children }) => (
-                <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
-              ),
+              a: ({ href, children }) =>
+                href?.startsWith("#") ? (
+                  <a href={href}>{children}</a>
+                ) : (
+                  <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+                ),
             }}
           >
             {result.brief}
@@ -103,8 +106,13 @@ export default function Home() {
           <h2>Sources</h2>
           <ul className="sources">
             {result.sources.map((s) => (
-              <li key={s.id}>
-                [{s.id}] <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
+              <li key={s.id} id={`source-${s.id}`}>
+                [{s.id}]{" "}
+                {s.url ? (
+                  <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
+                ) : (
+                  s.title
+                )}
               </li>
             ))}
           </ul>
